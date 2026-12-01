@@ -1,0 +1,675 @@
+{
+  "protocol": {
+    "seed": 42,
+    "k": 10,
+    "catalog_size": 10781,
+    "train_ratings": 84271,
+    "test_ratings": 21068,
+    "cutoff_unix": 1300118200,
+    "cutoff_utc": "2011-03-14 15:56:40+00:00",
+    "eligible_users": 25,
+    "test_users_total": 157,
+    "split": "Global chronological 80% boundary, ties in test; no test ratings in ranking statistics.",
+    "query": "Latest training movie rated >=3.5; at least 5 training ratings and 1 unseen test like.",
+    "candidate_set": "All catalog movies except training-seen films, no sampled negatives.",
+    "relevance": "Held-out rating >=3.5; unobserved movies count as non-relevant, not proven dislikes.",
+    "metadata": "Transductive static catalog: present-day metadata available for all catalog entries, not a historical replay.",
+    "uncertainty": "2000 user-level bootstrap resamples, 95% intervals; same query users for every model."
+  },
+  "results": [
+    {
+      "model": "Popularity",
+      "users": 25,
+      "precision@10": 0.11599999999999999,
+      "precision_95ci": [
+        0.048,
+        0.20009999999999947
+      ],
+      "recall@10": 0.009791174212808547,
+      "recall_95ci": [
+        0.0033382780476672257,
+        0.018597501758845055
+      ],
+      "ndcg@10": 0.12160914139353933,
+      "ndcg_95ci": [
+        0.04861837142427596,
+        0.20461900201760674
+      ],
+      "hit_rate@10": 0.4,
+      "hit_rate_95ci": [
+        0.2,
+        0.6
+      ],
+      "catalog_coverage": 0.00816250811613023
+    },
+    {
+      "model": "TF-IDF cosine",
+      "users": 25,
+      "precision@10": 0.008,
+      "precision_95ci": [
+        0.0,
+        0.024000000000000004
+      ],
+      "recall@10": 0.0001340033500837521,
+      "recall_95ci": [
+        0.0,
+        0.0004020100502512563
+      ],
+      "ndcg@10": 0.012209395357588049,
+      "ndcg_95ci": [
+        0.0,
+        0.03662818607276415
+      ],
+      "hit_rate@10": 0.04,
+      "hit_rate_95ci": [
+        0.0,
+        0.12
+      ],
+      "catalog_coverage": 0.01947871254985623
+    },
+    {
+      "model": "Matinee ranking",
+      "users": 25,
+      "precision@10": 0.016,
+      "precision_95ci": [
+        0.0,
+        0.036000000000000004
+      ],
+      "recall@10": 0.0006900341456355057,
+      "recall_95ci": [
+        0.0,
+        0.0017764184481002102
+      ],
+      "ndcg@10": 0.019406654638034922,
+      "ndcg_95ci": [
+        0.0,
+        0.04761697992799305
+      ],
+      "hit_rate@10": 0.12,
+      "hit_rate_95ci": [
+        0.0,
+        0.24
+      ],
+      "catalog_coverage": 0.01892217790557462
+    },
+    {
+      "model": "Random",
+      "users": 25,
+      "precision@10": 0.008,
+      "precision_95ci": [
+        0.0,
+        0.02
+      ],
+      "recall@10": 0.0004468127964254977,
+      "recall_95ci": [
+        0.0,
+        0.0012605980699152155
+      ],
+      "ndcg@10": 0.012209395357588049,
+      "ndcg_95ci": [
+        0.0,
+        0.033222461367099304
+      ],
+      "hit_rate@10": 0.08,
+      "hit_rate_95ci": [
+        0.0,
+        0.2
+      ],
+      "catalog_coverage": 0.02244689731935813
+    }
+  ],
+  "examples": [
+    {
+      "user_id": 17,
+      "seed": "Children of Men",
+      "recommendations": [
+        {
+          "title": "The Day After Tomorrow",
+          "held_out_like": false
+        },
+        {
+          "title": "Jumper",
+          "held_out_like": false
+        },
+        {
+          "title": "A Sound of Thunder",
+          "held_out_like": false
+        },
+        {
+          "title": "The Hunger Games",
+          "held_out_like": false
+        },
+        {
+          "title": "Sunshine",
+          "held_out_like": false
+        },
+        {
+          "title": "The Postman",
+          "held_out_like": false
+        },
+        {
+          "title": "THX 1138",
+          "held_out_like": false
+        },
+        {
+          "title": "Planet of the Apes",
+          "held_out_like": false
+        },
+        {
+          "title": "Battlestar Galactica: The Plan",
+          "held_out_like": false
+        },
+        {
+          "title": "The Omega Man",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 30,
+      "seed": "Avatar",
+      "recommendations": [
+        {
+          "title": "Tron: Legacy",
+          "held_out_like": false
+        },
+        {
+          "title": "Transformers: Revenge of the Fallen",
+          "held_out_like": false
+        },
+        {
+          "title": "Superman Returns",
+          "held_out_like": false
+        },
+        {
+          "title": "The Avengers",
+          "held_out_like": false
+        },
+        {
+          "title": "John Carter",
+          "held_out_like": false
+        },
+        {
+          "title": "The Amazing Spider-Man",
+          "held_out_like": false
+        },
+        {
+          "title": "Oblivion",
+          "held_out_like": false
+        },
+        {
+          "title": "Star Trek Into Darkness",
+          "held_out_like": false
+        },
+        {
+          "title": "After Earth",
+          "held_out_like": false
+        },
+        {
+          "title": "Pacific Rim",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 43,
+      "seed": "The Sixth Sense",
+      "recommendations": [
+        {
+          "title": "OMG 2",
+          "held_out_like": false
+        },
+        {
+          "title": "A.I. Artificial Intelligence",
+          "held_out_like": false
+        },
+        {
+          "title": "What Lies Beneath",
+          "held_out_like": false
+        },
+        {
+          "title": "Let Me In",
+          "held_out_like": false
+        },
+        {
+          "title": "Being John Malkovich",
+          "held_out_like": false
+        },
+        {
+          "title": "Spirit of the Beehive, The (Esp\u00edritu de la colmena, El)",
+          "held_out_like": false
+        },
+        {
+          "title": "Kingdom, The (Riget)",
+          "held_out_like": false
+        },
+        {
+          "title": "Triangle",
+          "held_out_like": false
+        },
+        {
+          "title": "Santa Sangre",
+          "held_out_like": false
+        },
+        {
+          "title": "Salem's Lot",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 55,
+      "seed": "12 Angry Men",
+      "recommendations": [
+        {
+          "title": "A Few Good Men",
+          "held_out_like": false
+        },
+        {
+          "title": "The Exorcist",
+          "held_out_like": false
+        },
+        {
+          "title": "A League of Their Own",
+          "held_out_like": false
+        },
+        {
+          "title": "Erin Brockovich",
+          "held_out_like": false
+        },
+        {
+          "title": "X2: X-Men United",
+          "held_out_like": false
+        },
+        {
+          "title": "The Nightmare Before Christmas",
+          "held_out_like": false
+        },
+        {
+          "title": "Amadeus",
+          "held_out_like": false
+        },
+        {
+          "title": "One Flew Over the Cuckoo's Nest",
+          "held_out_like": false
+        },
+        {
+          "title": "E.T. the Extra-Terrestrial",
+          "held_out_like": false
+        },
+        {
+          "title": "Grumpier Old Men",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 57,
+      "seed": "The Boondock Saints",
+      "recommendations": [
+        {
+          "title": "Get Carter",
+          "held_out_like": false
+        },
+        {
+          "title": "Violent Cop (Sono otoko, ky\u00f4b\u00f4 ni tsuki)",
+          "held_out_like": false
+        },
+        {
+          "title": "Killer, The (Die xue shuang xiong)",
+          "held_out_like": false
+        },
+        {
+          "title": "Hard-Boiled (Lat sau san taam)",
+          "held_out_like": false
+        },
+        {
+          "title": "Bullitt",
+          "held_out_like": false
+        },
+        {
+          "title": "Point Blank",
+          "held_out_like": false
+        },
+        {
+          "title": "Infernal Affairs 2 (Mou gaan dou II)",
+          "held_out_like": false
+        },
+        {
+          "title": "City on Fire (Lung fu fong wan)",
+          "held_out_like": false
+        },
+        {
+          "title": "The Getaway",
+          "held_out_like": false
+        },
+        {
+          "title": "Collateral",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 63,
+      "seed": "Reservation Road",
+      "recommendations": [
+        {
+          "title": "Julia",
+          "held_out_like": false
+        },
+        {
+          "title": "Edmond",
+          "held_out_like": false
+        },
+        {
+          "title": "Right at Your Door",
+          "held_out_like": false
+        },
+        {
+          "title": "Straw Dogs",
+          "held_out_like": false
+        },
+        {
+          "title": "Amores Perros (Love's a Bitch)",
+          "held_out_like": false
+        },
+        {
+          "title": "Some Folks Call It a Sling Blade",
+          "held_out_like": false
+        },
+        {
+          "title": "All the President's Men",
+          "held_out_like": false
+        },
+        {
+          "title": "Chopper",
+          "held_out_like": false
+        },
+        {
+          "title": "Tinker, Tailor, Soldier, Spy",
+          "held_out_like": false
+        },
+        {
+          "title": "The Insider",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 88,
+      "seed": "The Town",
+      "recommendations": [
+        {
+          "title": "Samoura\u00ef, Le (Godson, The)",
+          "held_out_like": false
+        },
+        {
+          "title": "Better Tomorrow II, A (Ying hung boon sik II)",
+          "held_out_like": false
+        },
+        {
+          "title": "10th & Wolf",
+          "held_out_like": false
+        },
+        {
+          "title": "Just Another Love Story (K\u00e6rlighed p\u00e5 film)",
+          "held_out_like": false
+        },
+        {
+          "title": "Chaser, The (Chugyeogja)",
+          "held_out_like": false
+        },
+        {
+          "title": "The Lodger: A Story of the London Fog",
+          "held_out_like": false
+        },
+        {
+          "title": "Fresh",
+          "held_out_like": false
+        },
+        {
+          "title": "Purple Noon (Plein soleil)",
+          "held_out_like": false
+        },
+        {
+          "title": "Sea of Love",
+          "held_out_like": false
+        },
+        {
+          "title": "Shadow of a Doubt",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 113,
+      "seed": "Toy Story 3",
+      "recommendations": [
+        {
+          "title": "Shrek Forever After (a.k.a. Shrek: The Final Chapter)",
+          "held_out_like": false
+        },
+        {
+          "title": "The Ant Bully",
+          "held_out_like": false
+        },
+        {
+          "title": "The Polar Express",
+          "held_out_like": false
+        },
+        {
+          "title": "How to Train Your Dragon",
+          "held_out_like": false
+        },
+        {
+          "title": "Rise of the Guardians",
+          "held_out_like": false
+        },
+        {
+          "title": "Puss in Boots",
+          "held_out_like": false
+        },
+        {
+          "title": "The Emperor's New Groove",
+          "held_out_like": false
+        },
+        {
+          "title": "DuckTales: The Movie - Treasure of the Lost Lamp",
+          "held_out_like": false
+        },
+        {
+          "title": "Shrek the Third",
+          "held_out_like": false
+        },
+        {
+          "title": "The Tale of Despereaux",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 128,
+      "seed": "Dinner for Schmucks",
+      "recommendations": [
+        {
+          "title": "Schizopolis",
+          "held_out_like": false
+        },
+        {
+          "title": "Three Ages",
+          "held_out_like": false
+        },
+        {
+          "title": "School For Scoundrels",
+          "held_out_like": false
+        },
+        {
+          "title": "Blackadder Back & Forth",
+          "held_out_like": false
+        },
+        {
+          "title": "I'm the One That I Want",
+          "held_out_like": false
+        },
+        {
+          "title": "Cheech & Chong's Nice Dreams",
+          "held_out_like": false
+        },
+        {
+          "title": "Made",
+          "held_out_like": false
+        },
+        {
+          "title": "Wildcats",
+          "held_out_like": false
+        },
+        {
+          "title": "Where the Boys Are",
+          "held_out_like": false
+        },
+        {
+          "title": "The Ten",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 232,
+      "seed": "Serenity",
+      "recommendations": [
+        {
+          "title": "Farscape: The Peacekeeper Wars",
+          "held_out_like": false
+        },
+        {
+          "title": "The Time Machine",
+          "held_out_like": false
+        },
+        {
+          "title": "Logan's Run",
+          "held_out_like": false
+        },
+        {
+          "title": "Mad Max",
+          "held_out_like": false
+        },
+        {
+          "title": "Six-String Samurai",
+          "held_out_like": false
+        },
+        {
+          "title": "Tron",
+          "held_out_like": false
+        },
+        {
+          "title": "Godzilla 2000 (Gojira ni-sen mireniamu)",
+          "held_out_like": false
+        },
+        {
+          "title": "The Rocketeer",
+          "held_out_like": false
+        },
+        {
+          "title": "Flash Gordon",
+          "held_out_like": false
+        },
+        {
+          "title": "Spacehunter: Adventures in the Forbidden Zone",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 299,
+      "seed": "Big",
+      "recommendations": [
+        {
+          "title": "Arizona Dream",
+          "held_out_like": false
+        },
+        {
+          "title": "The Purple Rose of Cairo",
+          "held_out_like": false
+        },
+        {
+          "title": "The Fisher King",
+          "held_out_like": false
+        },
+        {
+          "title": "Stranger than Fiction",
+          "held_out_like": false
+        },
+        {
+          "title": "Defending Your Life",
+          "held_out_like": false
+        },
+        {
+          "title": "Alice",
+          "held_out_like": false
+        },
+        {
+          "title": "Michael",
+          "held_out_like": false
+        },
+        {
+          "title": "Bruce Almighty",
+          "held_out_like": false
+        },
+        {
+          "title": "The Price of Milk",
+          "held_out_like": false
+        },
+        {
+          "title": "P.S.",
+          "held_out_like": false
+        }
+      ]
+    },
+    {
+      "user_id": 315,
+      "seed": "Harry Potter and the Order of the Phoenix",
+      "recommendations": [
+        {
+          "title": "Thor",
+          "held_out_like": false
+        },
+        {
+          "title": "The Spiderwick Chronicles",
+          "held_out_like": false
+        },
+        {
+          "title": "Where the Wild Things Are",
+          "held_out_like": false
+        },
+        {
+          "title": "Alice in Wonderland",
+          "held_out_like": false
+        },
+        {
+          "title": "The Hobbit: An Unexpected Journey",
+          "held_out_like": false
+        },
+        {
+          "title": "Jack the Giant Slayer",
+          "held_out_like": false
+        },
+        {
+          "title": "The Hobbit: The Desolation of Smaug",
+          "held_out_like": false
+        },
+        {
+          "title": "A Christmas Carol",
+          "held_out_like": false
+        },
+        {
+          "title": "Harry Potter and the Deathly Hallows: Part 1",
+          "held_out_like": false
+        },
+        {
+          "title": "Legend of the Guardians: The Owls of Ga'Hoole",
+          "held_out_like": false
+        }
+      ]
+    }
+  ]
+}

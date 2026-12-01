@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.venv/
+outputs/
+data/metadata_cache.json
+data/similarity_artifacts.pkl

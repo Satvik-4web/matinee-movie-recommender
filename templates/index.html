@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matinee. — Curated Cinema Discovery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="top-nav">
+    <div class="nav-inner">
+      <a href="/" class="brand" id="brandReset">Matinee<span>.</span></a>
+      <div class="nav-search-wrap">
+        <input
+          type="search"
+          id="navSearchInput"
+          class="nav-search"
+          placeholder="Filter titles..."
+          aria-label="Filter catalog by title"
+          autocomplete="off"
+        />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Asymmetric 60 / 40 Editorial Split Hero -->
+    <section class="editorial-hero" aria-label="Film Discovery">
+      <div class="hero-left">
+        <span class="hero-kicker">Programme Notes &middot; Evening Edition</span>
+        <h1 class="hero-headline">Discover cinema worth your evening.</h1>
+        <p class="hero-description">
+          From intimate Bollywood dramas and spirited Punjabi comedies to nocturnal global thrillers&mdash;start with one film you loved.
+        </p>
+
+        <div class="selector-box" id="selectorBox">
+          <div class="selector-input-wrap">
+            <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.5" />
+              <path d="M13.5 13.5L17.5 17.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+            <input
+              type="text"
+              id="similarSearchInput"
+              class="selector-input"
+              placeholder="Find movies similar to..."
+              aria-label="Find movies similar to"
+              autocomplete="off"
+            />
+            <button type="button" id="clearSeedBtn" class="clear-btn hidden" aria-label="Clear selected film">
+              Clear
+            </button>
+          </div>
+          <ul id="autocompleteList" class="autocomplete-dropdown hidden" role="listbox"></ul>
+        </div>
+
+        <nav class="underline-tabs" id="industryTabs" aria-label="Cinema region">
+          {% for industry in industries %}
+          <button
+            type="button"
+            class="tab-link{% if industry == 'All' %} active{% endif %}"
+            data-industry="{{ industry }}"
+          >
+            {{ industry }}
+          </button>
+          {% endfor %}
+        </nav>
+      </div>
+
+      <aside class="hero-right" id="featuredCard" aria-label="Editor's Pick">
+        <div class="featured-skeleton">Loading selection...</div>
+      </aside>
+    </section>
+
+    <!-- Compact Horizontal Filter Bar -->
+    <section class="filter-bar" aria-label="Genre filters">
+      <div class="filter-bar-left">
+        <span id="viewStatusLabel" class="filter-status">Curated Programmes</span>
+      </div>
+      <div class="filter-bar-right">
+        <div class="quick-tags" id="quickGenreTags">
+          <button type="button" class="tag-btn active" data-genre="All">All</button>
+          <button type="button" class="tag-btn" data-genre="Drama">Drama</button>
+          <button type="button" class="tag-btn" data-genre="Comedy">Comedy</button>
+          <button type="button" class="tag-btn" data-genre="Thriller">Thriller</button>
+          <button type="button" class="tag-btn" data-genre="Romance">Romance</button>
+        </div>
+        <select id="genreSelect" class="genre-select" aria-label="More genres">
+          <option value="All">All Genres</option>
+          {% for genre in genres %}
+          <option value="{{ genre }}">{{ genre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </section>
+
+    <!-- "Because you watched X" Banner (shown when a movie is searched) -->
+    <section id="becauseBanner" class="because-banner hidden" aria-live="polite"></section>
+
+    <!-- Main Discovery Area: Curated Horizontal Rows OR 4-Column Poster Grid -->
+    <section id="discoveryFeed" class="discovery-feed" aria-live="polite"></section>
+  </main>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <aside class="detail-drawer" id="detailDrawer">
+      <div class="drawer-header">
+        <span class="drawer-kicker">Film Dossier</span>
+        <button type="button" id="drawerCloseBtn" class="drawer-close" aria-label="Close film details">
+          &times;
+        </button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+      <div id="moreLikeSection" class="more-like-section">
+        <h3 class="more-like-title">More like this</h3>
+        <div id="moreLikeRow" class="more-like-row"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
