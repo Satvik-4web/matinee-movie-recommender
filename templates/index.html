@@ -78,6 +78,25 @@
       </aside>
     </section>
 
+    <section class="taste-panel" aria-labelledby="tasteTitle">
+      <div><span class="hero-kicker">Your personal programme</span>
+        <h2 id="tasteTitle">A little more you.</h2>
+        <p>Open any film and add it to your favourites. Mix up to 20 films to discover your next watch.</p>
+      </div>
+      <div id="tasteChips" class="taste-chips" aria-live="polite"></div>
+      <div class="taste-controls">
+        <label for="tasteMode">Recommend using</label>
+        <select id="tasteMode" class="genre-select">
+          <option value="hybrid">Content + audience tastes</option>
+          <option value="content">Similar movie content</option>
+          <option value="collaborative">Audience tastes</option>
+        </select>
+        <button id="tasteRecommend" class="tag-btn" type="button">Find my next film →</button>
+        <button id="tasteClear" class="tag-btn" type="button">Clear favourites</button>
+      </div>
+      <p id="tasteStatus" class="taste-note" aria-live="polite">Favourites stay in this browser. With none selected, we show dataset popularity.</p>
+      <details><summary>How it works</summary><p>Content compares TF-IDF movie descriptions. Audience tastes compares films liked by the same viewers. Hybrid combines 45% content, 50% audience similarity and 5% popularity. When audience data is missing, we use content. These are ranking scores, not probabilities of liking a film.</p></details>
+    </section>
     <!-- Compact Horizontal Filter Bar -->
     <section class="filter-bar" aria-label="Genre filters">
       <div class="filter-bar-left">

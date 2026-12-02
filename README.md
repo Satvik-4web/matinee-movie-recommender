@@ -1,6 +1,6 @@
 # Matinee
 
-Movie discovery with a Flask frontend and a separate machine-learning CLI laboratory.
+Explainable movie discovery with a Flask frontend, personal favourites, sparse collaborative filtering and a separate syllabus ML laboratory. Start with `START_HERE.md`; Windows users can run `START_WINDOWS.bat`.
 
 ## Run locally
 
@@ -12,6 +12,24 @@ python web_app.py
 ```
 
 Open http://127.0.0.1:8502. The included CSV files are sufficient; startup does not download metadata or load a pickle. First startup builds a sparse TF-IDF index locally.
+
+## Personal recommendations
+
+Open a film, add it to your favourites, then click “Find my next film”. Up to 20 favourites are saved in your browser. Choose content, collaborative or hybrid; filter by genre/region before requesting recommendations.
+
+- **Content:** average TF-IDF cosine similarity to favourites.
+- **Collaborative:** average item-based cosine similarity using recorded positive ratings (>=3.5).
+- **Hybrid:** 45% content + 50% collaborative + 5% normalized log rating-count.
+- No favourites gives popularity; no collaborative candidate signal falls back to content.
+- Explanations and raw components accompany results. Ranking scores are not probabilities.
+
+`POST /api/personalized?limit=12` accepts a JSON object:
+
+```json
+{"liked_ids": [1, 2], "mode": "hybrid", "genre": "All", "industry": "All"}
+```
+
+Only integer IDs from the catalog are accepted, at most 20. The server does not persist your profile. Read `VIVA_GUIDE.md` for simple explanations and limitations.
 
 ## What the web app does
 
@@ -64,7 +82,7 @@ python -m pytest -q
 
 Limits must be positive integers. Invalid values return JSON with HTTP 400; large valid values are capped. Missing movie details/recommendations return 404.
 
-## Offline evaluation (no personalization feature)
+## Offline evaluation
 
 From the inner `matinee-movie-recommender` folder, run:
 
@@ -74,4 +92,4 @@ python evaluate.py
 
 Open `evaluation_results/Evaluation-Report.md` for measured recommendation and supervised-model comparisons. The folder also contains raw CSV/JSON results and a PNG chart. `python evaluate.py --ranking-only` skips supervised training.
 
-Ranking evaluation uses a global chronological holdout, training-only popularity/rating statistics, the latest previously liked film as the seed, and all unseen catalog films as candidates. Precision@10, Recall@10, NDCG@10, hit rate and catalog coverage are reported against popularity and random baselines. Only 25 users qualify in the bundled dataset; these results are preliminary and do not establish general recommendation quality. The measured popularity baseline outperforms the content recommender on this protocol.
+Ranking evaluation uses a global chronological holdout, training-only popularity/rating statistics, the latest training like for single-seed methods or up to 20 training likes for profile methods, and all unseen catalog films as candidates. Precision@10, Recall@10, NDCG@10, hit rate and catalog coverage are reported against popularity and random baselines. Only 25 users qualify in the bundled dataset; these results are preliminary and do not establish general recommendation quality. The measured collaborative method has higher NDCG than popularity in this small run; the hybrid and content methods do not. Fixed hybrid weights were not tuned on the test set. Training rows in the supervised lab use five-fold out-of-fold target aggregates. See the report for protocol details and caveats.

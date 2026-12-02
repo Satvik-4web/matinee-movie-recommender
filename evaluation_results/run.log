@@ -1,0 +1,9 @@
+          model  users  precision@10  recall@10  ndcg@10  hit_rate@10  catalog_coverage
+     Popularity     25         0.116   0.009791 0.121609         0.40          0.008163
+  TF-IDF cosine     25         0.008   0.000134 0.012209         0.04          0.019479
+Matinee ranking     25         0.016   0.000690 0.019407         0.12          0.018922
+         Random     25         0.008   0.000447 0.012209         0.08          0.022447
+Profile content     25         0.008   0.000374 0.014358         0.04          0.011131
+  Collaborative     25         0.168   0.039013 0.183563         0.48          0.014377
+         Hybrid     25         0.088   0.017945 0.090606         0.32          0.016047
+Saved evaluation results to /workspace/scratch/5a68ce98fb12/Matinee-Final/evaluation_results

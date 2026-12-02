@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, KFold
 from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -212,9 +212,16 @@ def prepare_dataset(
     train_df, test_df = split_dataset(reduced, test_size=test_size, random_state=random_state)
 
     user_stats, movie_stats, global_mean = compute_aggregate_stats(train_df)
-    X_train_raw, feature_names = attach_features(
-        train_df, user_stats, movie_stats, global_mean, genre_cols
-    )
+    # Out-of-fold target statistics prevent a training row from encoding its own rating.
+    if len(train_df) < 2:
+        raise ValueError("At least two training interactions are required")
+    X_train_raw = None
+    for fit_idx, held_idx in KFold(n_splits=min(5, len(train_df)), shuffle=True, random_state=random_state).split(train_df):
+        fold_users, fold_movies, fold_mean = compute_aggregate_stats(train_df.iloc[fit_idx])
+        fold_features, feature_names = attach_features(train_df.iloc[held_idx], fold_users, fold_movies, fold_mean, genre_cols)
+        if X_train_raw is None:
+            X_train_raw = np.empty((len(train_df), len(feature_names)))
+        X_train_raw[held_idx] = fold_features
     X_test_raw, _ = attach_features(
         test_df, user_stats, movie_stats, global_mean, genre_cols
     )

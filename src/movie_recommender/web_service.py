@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from .catalog_builder import build_feature_tags
+from .hybrid import HybridRecommender
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -60,6 +61,7 @@ class FilmDiscoveryService:
         self.tfidf_matrix = self.vectorizer.fit_transform(build_feature_tags(self.catalog))
         self.sim_movie_ids = self.catalog["movieId"].to_numpy()
         self.id_to_sim_pos = {int(mid): i for i, mid in enumerate(self.sim_movie_ids)}
+        self.hybrid = HybridRecommender(self.sim_movie_ids, self.tfidf_matrix, pd.read_csv(self.data_dir / "ratings.csv"))
         self.industry_arr = self.catalog["industry"].to_numpy()
         self.rating_arr = self.catalog["rating"].fillna(0).to_numpy()
 
@@ -281,6 +283,40 @@ class FilmDiscoveryService:
             match_pct = int(round(np.clip(raw_sim, 0.0, 1.0) * 100))
             results.append(self._serialize_row(cand_row, match_pct=match_pct))
         return results
+
+    def personalized(self, liked_ids, mode="hybrid", limit=12, genre="All", industry="All"):
+        scores, content, collaborative, weights = self.hybrid.scores(liked_ids, mode)
+        allowed = ~self.catalog.movieId.isin(liked_ids).to_numpy()
+        if genre != "All":
+            allowed &= self.catalog.genres.fillna("").apply(lambda value: genre in value.split("|")).to_numpy()
+        if industry != "All":
+            allowed &= (self.industry_arr == industry)
+        candidates = np.flatnonzero(allowed)
+        ranked = candidates[np.lexsort((self.sim_movie_ids[candidates], -scores[candidates]))[:limit]]
+        seeds = [self.id_to_idx[mid] for mid in liked_ids]
+        seed_genres = set(g for pos in seeds for g in str(self.catalog.iloc[pos].genres).split("|"))
+        result = []
+        for pos in ranked:
+            row = self.catalog.iloc[pos]
+            movie = self._serialize_row(row)
+            shared = sorted(seed_genres & set(str(row.genres).split("|")) - {"(no genres listed)"})
+            reasons = []
+            if shared:
+                reasons.append("Shared genres: " + ", ".join(shared))
+            if collaborative[pos] > 0 and weights[1] > 0:
+                reasons.append("Liked by viewers who also liked your favourites")
+            if not liked_ids:
+                reasons.append("Popular in the recorded ratings dataset")
+            if not reasons:
+                reasons.append("Ranked using available content and audience signals")
+            movie.update({"recommendation_score": round(float(scores[pos]), 6),
+                          "explanation": "; ".join(reasons),
+                          "components": {"content": float(content[pos]), "collaborative": float(collaborative[pos]),
+                                         "popularity": float(self.hybrid.popularity[pos])}})
+            result.append(movie)
+        return {"movies": result, "weights": dict(zip(["content", "collaborative", "popularity"], weights)),
+                "fallback": "popularity" if not liked_ids else ("content" if mode != "content" and weights[1] == 0 else None),
+                "score_note": "Ranking scores are not probabilities or accuracy."}
 
     def fetch_external_metadata(self, movie_id: int) -> dict[str, Any]:
         """Return local catalog metadata or resolve missing fields via Wikipedia cache."""

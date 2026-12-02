@@ -1,0 +1,59 @@
+Data Pre-processing (standardization): train=30,672, test=7,669, features=24
+
+=== Regression Models (Predicting Rating 0.5 - 5.0) ===
+- Simple Linear Regression         | RMSE=0.9057 | MAE=0.7032 | Corr=0.3823 | R2=0.1460
+- Multiple Linear Regression       | RMSE=0.8217 | MAE=0.6272 | Corr=0.5456 | R2=0.2970
+- Polynomial Regression (deg=2)    | RMSE=0.8190 | MAE=0.6252 | Corr=0.5495 | R2=0.3017
+- Ridge Regularization (L2)        | RMSE=0.8217 | MAE=0.6272 | Corr=0.5456 | R2=0.2970
+- Lasso Regularization (L1)        | RMSE=0.8225 | MAE=0.6298 | Corr=0.5448 | R2=0.2956
+- ANN Regressor (relu)             | RMSE=0.8283 | MAE=0.6309 | Corr=0.5386 | R2=0.2857
+
+=== Classification Models (Predicting Liked: rating >= 3.5) ===
+- Logistic Regression              | Acc=0.7599 | Sens(Rec)=0.9139 | Spec=0.4181 | Prec=0.7771 | F1=0.8400
+- Decision Tree (Entropy)          | Acc=0.7483 | Sens(Rec)=0.8999 | Spec=0.4118 | Prec=0.7725 | F1=0.8314
+- Decision Tree (Gini)             | Acc=0.7452 | Sens(Rec)=0.8963 | Spec=0.4097 | Prec=0.7712 | F1=0.8291
+- Random Forest                    | Acc=0.7582 | Sens(Rec)=0.9126 | Spec=0.4156 | Prec=0.7761 | F1=0.8388
+- Naive Bayes                      | Acc=0.6933 | Sens(Rec)=0.7267 | Spec=0.6192 | Prec=0.8090 | F1=0.7656
+- K-Nearest Neighbours (K=15)      | Acc=0.7448 | Sens(Rec)=0.8914 | Spec=0.4194 | Prec=0.7731 | F1=0.8281
+- Support Vector Machine (SVM)     | Acc=0.7479 | Sens(Rec)=0.9321 | Spec=0.3392 | Prec=0.7579 | F1=0.8360
+- ANN Classifier (relu)            | Acc=0.7538 | Sens(Rec)=0.9117 | Spec=0.4034 | Prec=0.7723 | F1=0.8362
+
+=== Clustering Summary (Movies with >50 ratings) ===
+- kmeans         | clusters=8 | noise_points=0
+- hierarchical   | clusters=8 | noise_points=0
+- dbscan         | clusters=9 | noise_points=185
+
+=== Association Rules Learning (659 user baskets) ===
+- Naive frequent itemsets (top-25 items, min_sup=0.15): 70
+- Apriori frequent itemsets (min_sup=0.12): 269
+- Extracted rules (min_conf=0.60, min_lift=1.2): 149
+  1. ('Star Wars: Episode IV - A New Hope (1977)', 'Indiana Jones and the Last Crusade (1989)') => ('Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981)',) (sup=0.126, conf=0.954, lift=3.436)
+  2. ('Lord of the Rings: The Fellowship of the Ring, The (2001)', 'Lord of the Rings: The Two Towers, The (2002)') => ('Lord of the Rings: The Return of the King, The (2003)',) (sup=0.147, conf=0.933, lift=4.997)
+  3. ('Lord of the Rings: The Two Towers, The (2002)', 'Lord of the Rings: The Return of the King, The (2003)') => ('Lord of the Rings: The Fellowship of the Ring, The (2001)',) (sup=0.147, conf=0.933, lift=4.181)
+  4. ('Star Wars: Episode IV - A New Hope (1977)', 'Indiana Jones and the Last Crusade (1989)') => ('Star Wars: Episode V - The Empire Strikes Back (1980)',) (sup=0.123, conf=0.931, lift=3.246)
+  5. ('Star Wars: Episode V - The Empire Strikes Back (1980)', 'Indiana Jones and the Last Crusade (1989)') => ('Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981)',) (sup=0.141, conf=0.921, lift=3.316)
+
+=== Top 5 Recommendations for User 1 (Random Forest Classifier) ===
+- Inception (2010) [Action|Crime|Drama|Mystery|Sci-Fi|Thriller|IMAX] (P(like)=0.930)
+- North by Northwest (1959) [Action|Adventure|Mystery|Romance|Thriller] (P(like)=0.927)
+- Citizen Kane (1941) [Drama|Mystery] (P(like)=0.926)
+- Rear Window (1954) [Mystery|Thriller] (P(like)=0.923)
+- Lawrence of Arabia (1962) [Adventure|Drama|War] (P(like)=0.911)
+
+=== Top 5 Recommendations for User 1 (Ridge Regression) ===
+- Citizen Kane (1941) [Drama|Mystery] (pred_rating=4.415)
+- Chinatown (1974) [Crime|Film-Noir|Mystery|Thriller] (pred_rating=4.376)
+- Rear Window (1954) [Mystery|Thriller] (pred_rating=4.344)
+- Princess Mononoke (Mononoke-hime) (1997) [Action|Adventure|Animation|Drama|Fantasy] (pred_rating=4.343)
+- Maltese Falcon, The (1941) [Film-Noir|Mystery] (pred_rating=4.311)
+
+=== Top 5 Recommendations for User 1 (k-Means Clustering) ===
+- Citizen Kane (1941) [Drama|Mystery] (cluster=3, avg=4.40)
+- Princess Mononoke (Mononoke-hime) (1997) [Action|Adventure|Animation|Drama|Fantasy] (cluster=1, avg=4.38)
+- Rear Window (1954) [Mystery|Thriller] (cluster=6, avg=4.33)
+- Chinatown (1974) [Crime|Film-Noir|Mystery|Thriller] (cluster=4, avg=4.32)
+- North by Northwest (1959) [Action|Adventure|Mystery|Romance|Thriller] (cluster=0, avg=4.27)
+
+=== Top 5 Recommendations for User 1 (Apriori Association Rules) ===
+- Indiana Jones and the Last Crusade (1989) (conf=0.715, lift=3.833, via Star Wars: Episode V - The Empire Strikes Back (1980), Raiders of the Lost Ark (Indiana Jones and the Raiders of the Lost Ark) (1981))
+- Forrest Gump (1994) (conf=0.659, lift=1.863, via Braveheart (1995), Shawshank Redemption, The (1994))

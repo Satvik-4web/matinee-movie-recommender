@@ -10,7 +10,7 @@
     "eligible_users": 25,
     "test_users_total": 157,
     "split": "Global chronological 80% boundary, ties in test; no test ratings in ranking statistics.",
-    "query": "Latest training movie rated >=3.5; at least 5 training ratings and 1 unseen test like.",
+    "query": "Single-seed methods use latest training like; profile methods use latest up to 20 training likes. Same eligible users, seen exclusions and candidates.",
     "candidate_set": "All catalog movies except training-seen films, no sampled negatives.",
     "relevance": "Held-out rating >=3.5; unobserved movies count as non-relevant, not proven dislikes.",
     "metadata": "Transductive static catalog: present-day metadata available for all catalog entries, not a historical replay.",
@@ -116,6 +116,81 @@
         0.2
       ],
       "catalog_coverage": 0.02244689731935813
+    },
+    {
+      "model": "Profile content",
+      "users": 25,
+      "precision@10": 0.008,
+      "precision_95ci": [
+        0.0,
+        0.024000000000000004
+      ],
+      "recall@10": 0.00037383177570093456,
+      "recall_95ci": [
+        0.0,
+        0.0011214953271028035
+      ],
+      "ndcg@10": 0.01435816840686539,
+      "ndcg_95ci": [
+        0.0,
+        0.04307450522059617
+      ],
+      "hit_rate@10": 0.04,
+      "hit_rate_95ci": [
+        0.0,
+        0.12
+      ],
+      "catalog_coverage": 0.011130692885632131
+    },
+    {
+      "model": "Collaborative",
+      "users": 25,
+      "precision@10": 0.168,
+      "precision_95ci": [
+        0.076,
+        0.28009999999999946
+      ],
+      "recall@10": 0.039013225691323615,
+      "recall_95ci": [
+        0.008364470068677856,
+        0.08498859915113963
+      ],
+      "ndcg@10": 0.18356255931739465,
+      "ndcg_95ci": [
+        0.07881185153167426,
+        0.29600036673357494
+      ],
+      "hit_rate@10": 0.48,
+      "hit_rate_95ci": [
+        0.28,
+        0.68
+      ],
+      "catalog_coverage": 0.014377144977274835
+    },
+    {
+      "model": "Hybrid",
+      "users": 25,
+      "precision@10": 0.08800000000000001,
+      "precision_95ci": [
+        0.024000000000000004,
+        0.172
+      ],
+      "recall@10": 0.0179447630994209,
+      "recall_95ci": [
+        0.002212101408902236,
+        0.045588043738369194
+      ],
+      "ndcg@10": 0.09060597067911468,
+      "ndcg_95ci": [
+        0.022506326759157712,
+        0.17898984080103353
+      ],
+      "hit_rate@10": 0.32,
+      "hit_rate_95ci": [
+        0.16,
+        0.52
+      ],
+      "catalog_coverage": 0.016046748910119656
     }
   ],
   "examples": [

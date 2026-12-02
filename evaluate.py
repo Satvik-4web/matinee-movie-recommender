@@ -1,4 +1,4 @@
-"""Reproducible offline evaluation; does not change the website or add personalization."""
+"""Reproducible chronological ranking and separate supervised evaluations."""
 from __future__ import annotations
 import argparse
 import json
@@ -11,6 +11,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'src'))
 from movie_recommender.web_service import FilmDiscoveryService
+from movie_recommender.hybrid import HybridRecommender
 from movie_recommender.preprocessing import clean_data, load_raw_data, prepare_dataset
 from movie_recommender.regression import train_and_evaluate_regressors
 from movie_recommender.classification import train_and_evaluate_classifiers
@@ -52,10 +53,11 @@ def evaluate_ranking(data_dir, output, k=10, seed=42):
     # Never use full-dataset cached ratings for evaluation's popularity or rating bonus.
     means = pd.Series(ids).map(stats['mean']).fillna(0).to_numpy()
     counts = pd.Series(ids).map(stats['count']).fillna(0).to_numpy()
+    hybrid = HybridRecommender(ids, service.tfidf_matrix, train)
     train_groups = {int(uid): group for uid, group in train.groupby('userId')}
     rng = np.random.default_rng(seed)
     rows, examples = [], []
-    recommended_sets = {name: set() for name in ['Popularity', 'TF-IDF cosine', 'Matinee ranking', 'Random']}
+    recommended_sets = {name: set() for name in ['Popularity', 'TF-IDF cosine', 'Matinee ranking', 'Profile content', 'Collaborative', 'Hybrid', 'Random']}
     candidates_union = set()
     queries = []
     for uid, future in test.groupby('userId'):
@@ -79,6 +81,11 @@ def evaluate_ranking(data_dir, output, k=10, seed=42):
         bonus = np.where((service.industry_arr == industry) & (service.industry_arr != 'Global'), .14, 0.)
         scores = {'Popularity': counts, 'TF-IDF cosine': sims,
                   'Matinee ranking': sims + bonus + .03 * means / 5., 'Random': rng.random(len(ids))}
+        history = train_groups[uid]
+        liked_ids = history[(history.rating >= 3.5) & history.movieId.isin(known)].sort_values(['timestamp', 'movieId']).tail(20).movieId.tolist()
+        scores['Profile content'] = hybrid.scores(liked_ids, 'content')[0]
+        scores['Collaborative'] = hybrid.scores(liked_ids, 'collaborative')[0]
+        scores['Hybrid'] = hybrid.scores(liked_ids, 'hybrid')[0]
         mask = ~np.isin(ids, list(seen))
         candidate_ids = ids[mask]
         candidates_union.update(candidate_ids.tolist())
@@ -109,7 +116,7 @@ def evaluate_ranking(data_dir, output, k=10, seed=42):
                 'cutoff_unix':cutoff,'cutoff_utc':str(pd.to_datetime(cutoff,unit='s',utc=True)),
                 'eligible_users':len(queries),'test_users_total':int(test.userId.nunique()),
                 'split':'Global chronological 80% boundary, ties in test; no test ratings in ranking statistics.',
-                'query':'Latest training movie rated >=3.5; at least 5 training ratings and 1 unseen test like.',
+                'query':'Single-seed methods use latest training like; profile methods use latest up to 20 training likes. Same eligible users, seen exclusions and candidates.',
                 'candidate_set':'All catalog movies except training-seen films, no sampled negatives.',
                 'relevance':'Held-out rating >=3.5; unobserved movies count as non-relevant, not proven dislikes.',
                 'metadata':'Transductive static catalog: present-day metadata available for all catalog entries, not a historical replay.',
@@ -149,8 +156,8 @@ def make_report(payload, output, reg=None, clf=None):
            '| Method | Precision@10 | Recall@10 | NDCG@10 | Hit rate@10 | Catalog coverage |',
            '| --- | ---: | ---: | ---: | ---: | ---: |']
     for r in results:lines.append('| '+r['model']+' | '+' | '.join(f"{r[key]:.4f}" for key in [f'precision@{k}',f'recall@{k}',f'ndcg@{k}',f'hit_rate@{k}','catalog_coverage'])+' |')
-    mat=next(r for r in results if r['model']=='Matinee ranking');pop=next(r for r in results if r['model']=='Popularity')
-    lines+=['',f"Matinee minus popularity NDCG@{k}: {mat[f'ndcg@{k}']-pop[f'ndcg@{k}']:+.4f}. These are measured results, not a claim that the content model beats the baseline.",'',
+    mat=next(r for r in results if r['model']=='Hybrid');pop=next(r for r in results if r['model']=='Popularity')
+    lines+=['',f"Hybrid minus popularity NDCG@{k}: {mat[f'ndcg@{k}']-pop[f'ndcg@{k}']:+.4f}. These are measured results, not a claim that the hybrid model beats the baseline.",'',
             '![Ranking comparison](ranking_comparison.png)','', '## How to interpret this', '',
             '- Precision@10: fraction of ten returned films that are held-out likes.',
             '- Recall@10: fraction of a user’s held-out likes recovered in those ten films.',
@@ -160,7 +167,7 @@ def make_report(payload, output, reg=None, clf=None):
             '- Only a small cohort qualifies in this dataset (25 users in the bundled run). Treat these as preliminary results, not broad quality claims.',
             '- Per-user CSV and JSON include reproducible metrics and bootstrap intervals. Intervals are descriptive; no significance test is claimed.', '',
             '## Protocol and limitations','',
-            '- Each query uses only the latest previously liked film. This evaluates the existing similar-film engine; no user-profile feature was added.',
+            '- Single-seed methods use the latest training like; profile content, collaborative and hybrid use up to 20 recent training likes. Compare profile content and collaborative with hybrid as component ablations; single-seed methods receive less preference information.',
             '- At least five training interactions, one training like, and one unseen held-out like are required. Users failing this criterion are excluded.',
             '- All catalog films compete; only training-seen films are removed. There is no easy sampled-negative candidate set.',
             '- Popularity counts and Matinee rating bonuses are recomputed from training data only. Static text features contain no held-out rating statistics.',
@@ -168,7 +175,7 @@ def make_report(payload, output, reg=None, clf=None):
             '- Missing ratings are treated as non-relevance, although users may like those films. Sparse historical ratings and weak metadata limit this benchmark.',
             '- No click-through, live-user satisfaction, or regional-language quality claims are supported by these offline metrics.','']
     if reg is not None:
-        lines+=['## Separate supervised ML laboratory','', 'These models are not used by the website. They use the existing random stratified 80/20 split after active-user/movie filtering, not the chronological ranking split above. User/movie aggregates and scalers use only the training split. Training-row averages include their own target rating, so out-of-fold target encoding would improve the training protocol. No test labels enter these aggregates.','', '| Regressor | RMSE | MAE | R² |','| --- | ---: | ---: | ---: |']
+        lines+=['## Separate supervised ML laboratory','', 'These models are not used by the website. They use the existing random stratified 80/20 split after active-user/movie filtering, not the chronological ranking split above. User/movie aggregates and scalers use only the training split. Training rows use five-fold out-of-fold target aggregates; test rows use full-training aggregates. No row uses its own target to build its training features. Active-user/movie filtering is based on the full interaction table, so this remains an exploratory warm-start benchmark.','', '| Regressor | RMSE | MAE | R² |','| --- | ---: | ---: | ---: |']
         for _,r in reg.iterrows():lines.append(f"| {r.model_name} | {r.rmse:.4f} | {r.mae:.4f} | {r.r2:.4f} |")
         lines+=['','| Classifier | Accuracy | Precision | Recall | F1 |','| --- | ---: | ---: | ---: | ---: |']
         for _,r in clf.iterrows():lines.append(f"| {r.model_name} | {r.accuracy:.4f} | {r.precision:.4f} | {r.recall:.4f} | {r.f1:.4f} |")

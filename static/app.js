@@ -31,12 +31,12 @@
     pending.get(key)?.abort();
     pending.delete(key);
   }
-  async function fetchLatest(key, url) {
+  async function fetchLatest(key, url, options = {}) {
     cancelRequest(key);
     const controller = new AbortController();
     pending.set(key, controller);
     try {
-      const response = await fetch(url, { signal: controller.signal });
+      const response = await fetch(url, { ...options, signal: controller.signal });
       if (!response.ok) throw new Error(`Request failed (${response.status})`);
       const data = await response.json();
       return pending.get(key) === controller ? data : null;
@@ -129,6 +129,16 @@
     card.appendChild(frame);
     card.appendChild(titleEl);
     card.appendChild(metaLine);
+    if (movie.explanation) {
+      const why = document.createElement("p");
+      why.className = "recommendation-reason";
+      why.textContent = movie.explanation;
+      card.appendChild(why);
+      const details = document.createElement("p");
+      details.className = "taste-note";
+      details.textContent = `Content ${movie.components.content.toFixed(2)} · Audience ${movie.components.collaborative.toFixed(2)}`;
+      card.appendChild(details);
+    }
 
     const openHandler = () => openDrawer(movie.id);
     card.addEventListener("click", openHandler);
@@ -424,6 +434,18 @@
       loadSimilarToMovie(film);
     });
     elements.drawerBody.appendChild(cta);
+    const favourite = document.createElement("button");
+    favourite.type = "button";
+    favourite.className = "drawer-cta";
+    const updateLabel = () => { favourite.textContent = favourites.some(item => item.id === film.id) ? "Remove from favourites" : "Add to my favourites +"; };
+    updateLabel();
+    favourite.addEventListener("click", () => {
+      if (favourites.some(item => item.id === film.id)) favourites = favourites.filter(item => item.id !== film.id);
+      else if (favourites.length < 20) favourites.push({id: film.id, title: film.title});
+      else { favourite.textContent = "20 favourites selected — remove one first"; return; }
+      saveFavourites(); updateLabel();
+    });
+    elements.drawerBody.appendChild(favourite);
 
     const more = film.more_like_this || [];
     elements.moreLikeSection.classList.toggle("hidden", more.length === 0);
@@ -530,6 +552,43 @@
       closeDrawer();
     }
   });
+
+  let favourites = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem("matinee-favourites") || "[]");
+    if (Array.isArray(saved)) favourites = saved.filter(item => item && Number.isInteger(item.id) && typeof item.title === "string").slice(0, 20);
+  } catch (_) { /* Storage can be disabled in private browsers. */ }
+  function saveFavourites() {
+    try { localStorage.setItem("matinee-favourites", JSON.stringify(favourites)); } catch (_) {}
+    const chips = document.getElementById("tasteChips");
+    chips.replaceChildren();
+    favourites.forEach(movie => {
+      const chip = document.createElement("button");
+      chip.className = "tag-btn";
+      chip.textContent = `${movie.title} ×`;
+      chip.setAttribute("aria-label", `Remove ${movie.title} from favourites`);
+      chip.addEventListener("click", () => { favourites = favourites.filter(item => item.id !== movie.id); saveFavourites(); });
+      chips.appendChild(chip);
+    });
+  }
+  document.getElementById("tasteClear").addEventListener("click", () => { favourites = []; saveFavourites(); });
+  document.getElementById("tasteRecommend").addEventListener("click", async () => {
+    state.seedMovie = null;
+    elements.similarSearchInput.value = "";
+    elements.clearSeedBtn.classList.add("hidden");
+    renderBecauseBanner(null);
+    elements.viewStatusLabel.textContent = "Your personal programme";
+    document.getElementById("tasteStatus").textContent = "Finding films from your selections…";
+    const data = await fetchLatest("discovery", "/api/personalized", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({liked_ids: favourites.map(movie => movie.id), mode: document.getElementById("tasteMode").value,
+                            genre: state.activeGenre, industry: state.activeIndustry})
+    });
+    if (!data) { document.getElementById("tasteStatus").textContent = "Request interrupted or failed. Try again; clear favourites if the catalog has changed."; return; }
+    renderGrid(data.movies);
+    document.getElementById("tasteStatus").textContent = data.fallback === "popularity" ? "Add favourites for personal recommendations. Showing dataset popularity." : data.fallback === "content" ? "No audience overlap for these favourites; using movie content." : "Recommendations ready. Each card explains its available signals.";
+  });
+  saveFavourites();
 
   // Initial load
   (async () => {

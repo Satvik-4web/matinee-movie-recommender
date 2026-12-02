@@ -107,6 +107,27 @@ def api_movie_detail(movie_id: int) -> Response:
     return jsonify(detail)
 
 
+@app.route("/api/personalized", methods=["POST"])
+def api_personalized():
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        raise BadRequest("A JSON object is required")
+    liked = body.get("liked_ids", [])
+    if not isinstance(liked, list) or len(liked) > 20 or any(type(mid) is not int for mid in liked):
+        raise BadRequest("liked_ids must contain at most 20 integer movie IDs")
+    liked = list(dict.fromkeys(liked))
+    service = get_service()
+    if any(mid not in service.id_to_idx for mid in liked):
+        raise BadRequest("Unknown movie ID in liked_ids")
+    mode = body.get("mode", "hybrid")
+    if mode not in ("hybrid", "content", "collaborative"):
+        raise BadRequest("mode must be hybrid, content or collaborative")
+    genre, industry = body.get("genre", "All"), body.get("industry", "All")
+    if not isinstance(genre, str) or not isinstance(industry, str):
+        raise BadRequest("Filters must be strings")
+    return jsonify(service.personalized(liked, mode, parse_limit(12, 24), genre, industry))
+
+
 @app.route("/api/poster/<int:movie_id>")
 def api_poster(movie_id: int) -> Response:
     service = get_service()
