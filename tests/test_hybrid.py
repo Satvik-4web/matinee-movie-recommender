@@ -50,3 +50,20 @@ def test_training_only_ratings_change_model():
     future=pd.DataFrame({'userId':[2,2], 'movieId':[10,20], 'rating':[5.,5.]})
     all_data=HybridRecommender([10,20],csr_matrix(np.eye(2)),pd.concat([train,future]))
     assert all_data.scores([10])[2][1] > 0
+
+def test_modes_differ_with_audience_data(client):
+    results = {mode:client.post('/api/personalized', json={'liked_ids':[1], 'mode':mode}).json for mode in ['content','collaborative','hybrid']}
+    rankings = {mode:tuple(m['id'] for m in data['movies']) for mode,data in results.items()}
+    assert len(set(rankings.values())) == 3
+    assert all(data['fallback'] is None for data in results.values())
+
+def test_carry_on_jatta_fallback_is_honest(client):
+    service = web_app.get_service()
+    movie = service.catalog[service.catalog.display_title.str.lower() == 'carry on jatta'].iloc[0]
+    assert movie.rating_count == 0
+    content = client.post('/api/personalized', json={'liked_ids':[int(movie.movieId)], 'mode':'content'}).json
+    for mode in ['collaborative','hybrid']:
+        result = client.post('/api/personalized', json={'liked_ids':[int(movie.movieId)], 'mode':mode}).json
+        assert result['fallback'] == 'content'
+        assert result['weights'] == {'content':1., 'collaborative':0., 'popularity':0.}
+        assert [m['id'] for m in result['movies']] == [m['id'] for m in content['movies']]

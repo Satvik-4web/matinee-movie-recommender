@@ -1,5 +1,7 @@
 # Matinee — start here
 
+Updated recommendation selector: see `MODE_FIX.md`. Stop the old server before starting this copy.
+
 1. Extract the whole ZIP. Do not run it inside the ZIP viewer.
 2. On Windows, install Python 3.10+ and double-click `START_WINDOWS.bat`.
 3. Open http://127.0.0.1:8502 after the server starts.

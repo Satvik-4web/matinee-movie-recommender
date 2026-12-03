@@ -4,6 +4,7 @@
     activeGenre: "All",
     navQuery: "",
     seedMovie: null,
+    personalView: false,
   };
 
   const elements = {
@@ -258,7 +259,7 @@
       <div class="because-left">
         <img class="because-poster" src="${escapeHtml(seed.poster_url)}" alt="${escapeHtml(seed.title)} poster" />
         <div>
-          <div class="because-kicker">Because you watched</div>
+          <div class="because-kicker">Based on your selected film</div>
           <h2 class="because-title">${escapeHtml(seed.title)}</h2>
           <div class="because-meta">${escapeHtml(String(seed.year))}${seed.director ? ` • ${escapeHtml(seed.director)}` : ""}${genresLine ? ` • ${escapeHtml(genresLine)}` : ""}</div>
         </div>
@@ -291,6 +292,7 @@
     cancelRequest("autocomplete");
     elements.autocompleteList.classList.add("hidden");
     state.seedMovie = null;
+    state.personalView = false;
     elements.similarSearchInput.value = "";
     elements.clearSeedBtn.classList.add("hidden");
     renderBecauseBanner(null);
@@ -344,10 +346,35 @@
     elements.autocompleteList.classList.add("hidden");
     elements.viewStatusLabel.textContent = `Recommended for ${movie.title}`;
 
-    const data = await fetchLatest("discovery", `/api/recommend/${movie.id}?limit=16`);
+    state.personalView = false;
+    await loadRecommendations([movie.id], movie);
+  }
+
+  async function loadRecommendations(ids, seed = null) {
+    const mode = document.getElementById("tasteMode").value;
+    const label = {content: "Movie content", collaborative: "Audience tastes", hybrid: "Hybrid"}[mode];
+    elements.viewStatusLabel.textContent = `${label} · ${seed ? seed.title : "Your favourites"}`;
+    renderBecauseBanner(seed);
+    elements.discoveryFeed.textContent = "Updating recommendations…";
+    document.getElementById("tasteStatus").textContent = `Calculating ${label.toLowerCase()} recommendations…`;
+    const data = await fetchLatest("discovery", "/api/personalized", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({liked_ids: ids, mode, genre: state.activeGenre, industry: state.activeIndustry})
+    });
     if (!data) return;
-    renderBecauseBanner(data.seed || movie);
-    renderGrid(data.movies || []);
+    renderGrid(data.movies);
+    const message = data.fallback === "popularity"
+      ? "No favourites selected — all modes use popularity. Add a film first."
+      : data.fallback === "content"
+      ? `${label} requested, but these films have no usable audience overlap. Using content instead; results can match content mode.`
+      : `${label} applied. Content ${Math.round(data.weights.content*100)}% · Audience ${Math.round(data.weights.collaborative*100)}% · Popularity ${Math.round(data.weights.popularity*100)}%.`;
+    document.getElementById("tasteStatus").textContent = message;
+    // Keep the effective method visible beside the results, including when scrolled down.
+    const notice = document.createElement("p");
+    notice.className = "recommendation-notice";
+    notice.setAttribute("role", "status");
+    notice.textContent = message;
+    elements.discoveryFeed.prepend(notice);
   }
 
   async function updateAutocomplete(query) {
@@ -477,6 +504,7 @@
   elements.brandReset.addEventListener("click", (e) => {
     e.preventDefault();
     state.seedMovie = null;
+    state.personalView = false;
     state.navQuery = "";
     elements.navSearchInput.value = "";
     elements.similarSearchInput.value = "";
@@ -490,6 +518,7 @@
     "input",
     debounce((e) => {
       state.seedMovie = null;
+    state.personalView = false;
       elements.similarSearchInput.value = "";
       elements.clearSeedBtn.classList.add("hidden");
       state.navQuery = e.target.value.trim();
@@ -510,6 +539,7 @@
     const tab = e.target.closest(".tab-link");
     if (!tab) return;
     state.seedMovie = null;
+    state.personalView = false;
     elements.similarSearchInput.value = "";
     elements.clearSeedBtn.classList.add("hidden");
     setIndustryFilter(tab.dataset.industry || "All");
@@ -520,6 +550,7 @@
     const tag = e.target.closest(".tag-btn");
     if (!tag) return;
     state.seedMovie = null;
+    state.personalView = false;
     elements.similarSearchInput.value = "";
     elements.clearSeedBtn.classList.add("hidden");
     setGenreFilter(tag.dataset.genre || "All");
@@ -528,6 +559,7 @@
 
   elements.genreSelect.addEventListener("change", (e) => {
     state.seedMovie = null;
+    state.personalView = false;
     elements.similarSearchInput.value = "";
     elements.clearSeedBtn.classList.add("hidden");
     setGenreFilter(e.target.value || "All");
@@ -570,23 +602,24 @@
       chip.addEventListener("click", () => { favourites = favourites.filter(item => item.id !== movie.id); saveFavourites(); });
       chips.appendChild(chip);
     });
+    if (state.personalView) loadRecommendations(favourites.map(movie => movie.id));
   }
   document.getElementById("tasteClear").addEventListener("click", () => { favourites = []; saveFavourites(); });
   document.getElementById("tasteRecommend").addEventListener("click", async () => {
     state.seedMovie = null;
+    state.personalView = true;
+    cancelRequest("autocomplete");
+    elements.autocompleteList.classList.add("hidden");
     elements.similarSearchInput.value = "";
     elements.clearSeedBtn.classList.add("hidden");
-    renderBecauseBanner(null);
-    elements.viewStatusLabel.textContent = "Your personal programme";
-    document.getElementById("tasteStatus").textContent = "Finding films from your selections…";
-    const data = await fetchLatest("discovery", "/api/personalized", {
-      method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({liked_ids: favourites.map(movie => movie.id), mode: document.getElementById("tasteMode").value,
-                            genre: state.activeGenre, industry: state.activeIndustry})
-    });
-    if (!data) { document.getElementById("tasteStatus").textContent = "Request interrupted or failed. Try again; clear favourites if the catalog has changed."; return; }
-    renderGrid(data.movies);
-    document.getElementById("tasteStatus").textContent = data.fallback === "popularity" ? "Add favourites for personal recommendations. Showing dataset popularity." : data.fallback === "content" ? "No audience overlap for these favourites; using movie content." : "Recommendations ready. Each card explains its available signals.";
+    await loadRecommendations(favourites.map(movie => movie.id));
+  });
+  document.getElementById("tasteMode").addEventListener("change", async () => {
+    if (state.seedMovie) await loadSimilarToMovie(state.seedMovie);
+    else {
+      state.personalView = true;
+      await loadRecommendations(favourites.map(movie => movie.id));
+    }
   });
   saveFavourites();
 
